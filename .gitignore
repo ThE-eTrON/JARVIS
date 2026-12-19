@@ -1,0 +1,59 @@
+# Secrets & local config — never commit
+.env
+# Claude subscription token for jv-jobs
+jobs.env
+.jobs-workspace-not-set/
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Scratch / throwaway scripts
+scratch/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+htmlcov/
+.coverage
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.hypothesis/
+
+# Vault backups (default JARVIS_BACKUP_HOST_PATH)
+backups/
+
+# Test artifacts & logs
+*.log
+*.db
+full_suite.txt
+specific_suite.txt
+full_test_log.txt
+analyze_output.txt
+out.txt
+
+# IDE / tooling
+.vscode/
+.idea/
+*.iml
+.qodo/
+
+# PERSONAL
+SECOND-BRAIN/
+
+# Personal secrets notes (tokens, keys): never committed.
+DOCUMENTATION/SECRETS/
+
+# macOS app bundles (desktop/packaging/macos/make-app.sh)
+desktop/artifacts/
+
+SECRETS
+REFERENCE
+
+# /brag render workspace
+brag-output*/
