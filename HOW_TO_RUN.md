@@ -85,6 +85,11 @@ docker compose up -d      # start backend (it also auto-starts with Docker Deskt
 cd mobile && flutter run  # run the app
 ```
 
+## No PC? Run it on Google Colab
+
+`deploy/colab/JARVIS_on_Colab.ipynb` runs the backend on a Colab GPU VM without Docker. It publishes
+jv-api through a Cloudflare Tunnel and keeps the vault in Google Drive. See `deploy/colab/README.md`.
+
 ## Backups & restore
 
 The server zips the whole vault once a day (and on demand from **Settings → Vault Backups** on an
