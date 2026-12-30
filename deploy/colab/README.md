@@ -44,6 +44,11 @@ You can also run it from a Colab terminal: `bash deploy/colab/jarvis_colab.sh up
 
 ## Limits
 
+- In the app, enter the tunnel URL exactly as printed (`https://…`, no port). App builds before this branch
+  add `:8000` to a URL without a port; with those, type `https://…:443`.
+- Cloudflare Tunnel buffers responses that are not `text/event-stream`, so chat answers arrive whole
+  at the end instead of word by word.
+
 - Colab ends sessions after about 12 h (free tier), or sooner when idle. Run Stop before you leave, or lose up to 5 minutes of changes.
 - On every new VM, the first start reinstalls Ollama and Python deps and pulls the models (5 to 10 min).
 - With a T4 the default model is `qwen3:8b`. Without a GPU it's `qwen3:4b`, and it's slow.

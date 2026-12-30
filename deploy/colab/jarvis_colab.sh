@@ -243,7 +243,7 @@ start_tunnel() {
     spawn tunnel "$BIN/cloudflared" tunnel --no-autoupdate --url "http://127.0.0.1:$API_PORT"
     local url=""
     for _ in $(seq 40); do
-      url="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOGS/tunnel.log" | head -n1 || true)"
+      url="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOGS/tunnel.log" | grep -v '//api\.' | head -n1 || true)"
       [[ -n $url ]] && break; sleep 1
     done
     [[ -n $url ]] && echo "$url" > "$RUN/quick_url" || warn "no trycloudflare URL yet; see $LOGS/tunnel.log"

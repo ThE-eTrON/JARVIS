@@ -38,9 +38,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     super.dispose();
   }
 
-  /// Adds the default port :8000 when the user omits one.
+  /// Adds the default port :8000 when the user omits one on a plain http URL
+  /// (the LAN / Tailscale server). An https URL is a tunnel or proxy in front of
+  /// jv-api (e.g. Cloudflare) and keeps its default port 443.
   String _normalizeUrl(String url) {
     url = url.replaceAll(RegExp(r'/+$'), '');
+    if (url.startsWith('https://')) return url;
     final hostPart = url.replaceFirst(RegExp(r'^https?://'), '');
     if (!hostPart.contains(':')) return '$url:8000';
     return url;
@@ -69,7 +72,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (!isReachable) {
       setState(() {
         _loading = false;
-        _error = 'Cannot reach server at $url.\nCheck Tailscale connection.';
+        _error = 'Cannot reach server at $url.\nCheck Tailscale, or that the tunnel is running.';
       });
       return;
     }
