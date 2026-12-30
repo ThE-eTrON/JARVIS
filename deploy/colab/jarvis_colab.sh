@@ -59,7 +59,7 @@ spawn() {
 wait_http() { # url seconds name
   local url=$1 secs=$2 name=$3
   for _ in $(seq "$secs"); do
-    if curl -fsS -o /dev/null --max-time 3 "$url"; then return 0; fi
+    if curl -fs -o /dev/null --max-time 3 "$url"; then return 0; fi
     sleep 1
   done
   warn "$name did not answer at $url within ${secs}s. Last log lines:"
@@ -170,6 +170,12 @@ start_ollama() {
 }
 
 start_brain() {
+  # The brain's user must be able to walk every parent of the venv, the code and the vault.
+  local p
+  for p in "$VENVS/brain/bin/uvicorn" "$REPO_DIR/brain/app/api.py" "$VAULT"; do
+    setpriv --reuid="$BRAIN_USER" --regid="$SHARED_GROUP" --init-groups test -r "$p" \
+      || die "user $BRAIN_USER cannot read $p: every parent folder needs o+x (put JARVIS_COLAB_HOME and the repo under /content)"
+  done
   # The same list as docker-compose.yml's brain service: no JWT secret, no jobs secret.
   spawn brain setpriv --reuid="$BRAIN_USER" --regid="$SHARED_GROUP" --init-groups \
     env -i PATH="$VENVS/brain/bin:/usr/bin:/bin" HOME=/tmp LANG=C.UTF-8 \
