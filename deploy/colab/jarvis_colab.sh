@@ -153,6 +153,17 @@ jwt_secret() {
 
 # ---------------------------------------------------------------- processes
 
+# The brain's text chunker loads tiktoken's cl100k_base at startup, which downloads it the first
+# time. Fetch it once here, as root, into a cache the brain user can read. With that, neither
+# service needs the internet: both talk only to 127.0.0.1, and env -i gives them no proxy settings.
+prefetch_tiktoken() {
+  local cache="$HOME_DIR/tiktoken"
+  mkdir -p "$cache"
+  TIKTOKEN_CACHE_DIR="$cache" "$VENVS/brain/bin/python" -c 'import tiktoken; tiktoken.get_encoding("cl100k_base")' \
+    || die "could not download the tiktoken encoding"
+  chmod -R a+rX "$cache"
+}
+
 start_ollama() {
   local models="$HOME_DIR/ollama-models"
   mkdir -p "$models"
@@ -177,8 +188,10 @@ start_brain() {
       || die "user $BRAIN_USER cannot read $p: every parent folder needs o+x (put JARVIS_COLAB_HOME and the repo under /content)"
   done
   # The same list as docker-compose.yml's brain service: no JWT secret, no jobs secret.
+  prefetch_tiktoken
   spawn brain setpriv --reuid="$BRAIN_USER" --regid="$SHARED_GROUP" --init-groups \
     env -i PATH="$VENVS/brain/bin:/usr/bin:/bin" HOME=/tmp LANG=C.UTF-8 \
+      TIKTOKEN_CACHE_DIR="$HOME_DIR/tiktoken" \
       JARVIS_VAULT_PATH="$VAULT" \
       JARVIS_OLLAMA_URL="http://$OLLAMA_ADDR" \
       JARVIS_EMBEDDING_MODEL="$EMBED_MODEL" \
